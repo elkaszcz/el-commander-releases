@@ -44,7 +44,9 @@ third-party notices) are in each archive's `LICENSES/`.
 ## Verifying a download
 
 Releases are signed with [Minisign](https://jedisct1.github.io/minisign/). The
-install scripts and `cm --update` verify this automatically; to check a manual
+install scripts and `cm --update` verify this automatically. The install scripts
+need `minisign` for it and stop without it (`brew install minisign`, `sudo apt
+install minisign`); `CM_ALLOW_UNSIGNED=1` skips the check. To check a manual
 download, use the public key in [`minisign.pub`](minisign.pub):
 
 ```

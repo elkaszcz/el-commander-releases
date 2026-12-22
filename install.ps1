@@ -78,10 +78,14 @@ try {
         Write-Host "Verifying signature ..."
         & $minisign.Source -Vm $sums -x $sig -P $MinisignPubKey | Out-Null
         if ($LASTEXITCODE -ne 0) { Fail "Signature verification failed -- refusing to install." }
+    } elseif ($env:CM_ALLOW_UNSIGNED -eq "1") {
+        Warn "minisign not installed; signature NOT verified (CM_ALLOW_UNSIGNED=1)."
     } else {
-        Write-Host "Warning: minisign not installed; skipping signature verification." -ForegroundColor Yellow
-        Write-Host "         The SHA-256 checksum is still enforced below. For full" -ForegroundColor Yellow
-        Write-Host "         verification install minisign: https://jedisct1.github.io/minisign/" -ForegroundColor Yellow
+        # Without the signature the checksum proves nothing: whoever can replace
+        # the archive can replace SHA256SUMS next to it.
+        Fail ("minisign is required to verify the release signature (e.g. winget install jedisct1.minisign, " +
+              "or https://jedisct1.github.io/minisign/). Then run this again. " +
+              "To install WITHOUT verifying who made the release, set `$env:CM_ALLOW_UNSIGNED = '1'.")
     }
 
     # 4. Verify the checksum before installing.
